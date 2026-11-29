@@ -31,17 +31,25 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract project ZIP
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir extracted
-          unzip -q "$(find . -maxdepth 1 -name '*.zip' | head -n 1)" -d extracted
-          PROJECT_DIR="$(dirname "$(find extracted -name settings.gradle.kts | head -n 1)")"
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          ZIP_FILE="$(find . -maxdepth 1 -type f -name '*.zip' -print -quit)"
+          test -n "$ZIP_FILE"
+          unzip -q "$ZIP_FILE" -d extracted
+          SETTINGS_FILE="$(find extracted -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)"
+          test -n "$SETTINGS_FILE"
+          PROJECT_DIR="$(dirname "$SETTINGS_FILE")"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build Release APK
         run: gradle -p "$PROJECT_DIR" assembleRelease --no-daemon
 
-      - name: Upload APK
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
           name: NUVIO-release-apk
-          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/release/app-release.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          
