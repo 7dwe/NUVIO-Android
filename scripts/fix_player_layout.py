@@ -17,7 +17,7 @@ def scan_balanced(source_text: str, start: int, opening: str, closing: str) -> i
         ch = source_text[i]
         nxt = source_text[i + 1] if i + 1 < len(source_text) else ""
         if in_line_comment:
-            if ch == "\\n":
+            if ch == "\n":
                 in_line_comment = False
         elif in_block_comment:
             if ch == "*" and nxt == "/":
@@ -26,7 +26,7 @@ def scan_balanced(source_text: str, start: int, opening: str, closing: str) -> i
         elif in_string:
             if escaped:
                 escaped = False
-            elif ch == "\\\\":
+            elif ch == "\\":
                 escaped = True
             elif ch == '"':
                 in_string = False
@@ -64,8 +64,8 @@ def wrap_row_after(marker: str, source_text: str) -> str:
     if end < len(source_text) and source_text[end] == "{":
         end = scan_balanced(source_text, end, "{", "}")
 
-    prefix = "CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {\\n            "
-    suffix = "\\n        }"
+    prefix = "CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {\n            "
+    suffix = "\n        }"
     return source_text[:row_at] + prefix + source_text[row_at:end] + suffix + source_text[end:]
 
 markers = [
