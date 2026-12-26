@@ -34,7 +34,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ZIP_FILE="NUVIO_v0.9.15_player_theme_layout_fix.zip"
+          ZIP_FILE="NUVIO-Android-main (1).zip"
           test -f "$ZIP_FILE" || { echo "Missing expected source archive: $ZIP_FILE"; exit 1; }
           mkdir extracted
           unzip -q "$ZIP_FILE" -d extracted
