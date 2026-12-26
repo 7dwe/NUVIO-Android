@@ -76,10 +76,7 @@ markers = [
 for marker in markers:
     text = wrap_row_after(marker, text)
 
-old_spacer = "Spacer(Modifier.weight(1f, fill = true))"
-if old_spacer not in text:
-    raise SystemExit("Expected flexible spacer not found; refusing to apply an uncertain spacing patch.")
-text = text.replace(old_spacer, "Spacer(Modifier.height(52.dp))", 1)
-
+# Preserve the original weighted spacer so the bottom toolbar remains anchored
+# near the bottom edge instead of floating in the middle of the player.
 source.write_text(text, encoding="utf-8")
 print("Applied RTL row-direction and player spacing fixes.")
