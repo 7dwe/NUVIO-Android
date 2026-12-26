@@ -78,5 +78,10 @@ for marker in markers:
 
 # Preserve the original weighted spacer so the bottom toolbar remains anchored
 # near the bottom edge instead of floating in the middle of the player.
+old_artwork_limit = "                artworkSize.dp,"
+if old_artwork_limit not in text:
+    raise SystemExit("Expected album artwork size limit not found; refusing an uncertain resize.")
+text = text.replace(old_artwork_limit, "                maxWidth * 0.82f,", 1)
+
 source.write_text(text, encoding="utf-8")
 print("Applied RTL row-direction and player spacing fixes.")
