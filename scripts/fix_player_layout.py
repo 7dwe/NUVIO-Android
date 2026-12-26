@@ -6,21 +6,13 @@ project = Path(sys.argv[1])
 source = project / "app/src/main/java/com/musicplayer/app/HomePlayerScreen.kt"
 text = source.read_text(encoding="utf-8")
 
-def wrap_row_after(marker: str, source_text: str) -> str:
-    marker_at = source_text.find(marker)
-    if marker_at < 0:
-        raise SystemExit(f"Expected layout marker not found: {marker}")
-    row_at = source_text.find("Row(", marker_at)
-    if row_at < 0:
-        raise SystemExit(f"Row after marker not found: {marker}")
-
+def scan_balanced(source_text: str, start: int, opening: str, closing: str) -> int:
     depth = 0
     in_string = False
     escaped = False
     in_line_comment = False
     in_block_comment = False
-    i = row_at
-    end = None
+    i = start
     while i < len(source_text):
         ch = source_text[i]
         nxt = source_text[i + 1] if i + 1 < len(source_text) else ""
@@ -47,20 +39,33 @@ def wrap_row_after(marker: str, source_text: str) -> str:
                 i += 1
             elif ch == '"':
                 in_string = True
-            elif ch == "(":
+            elif ch == opening:
                 depth += 1
-            elif ch == ")":
+            elif ch == closing:
                 depth -= 1
                 if depth == 0:
-                    end = i + 1
-                    break
+                    return i + 1
         i += 1
+    raise SystemExit(f"Unbalanced Kotlin {opening}{closing} block")
 
-    if end is None:
-        raise SystemExit(f"Could not parse Row block after: {marker}")
+def wrap_row_after(marker: str, source_text: str) -> str:
+    marker_at = source_text.find(marker)
+    if marker_at < 0:
+        raise SystemExit(f"Expected layout marker not found: {marker}")
+    row_at = source_text.find("Row(", marker_at)
+    if row_at < 0:
+        raise SystemExit(f"Row after marker not found: {marker}")
 
-    prefix = "CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {\n            "
-    suffix = "\n        }"
+    paren_end = scan_balanced(source_text, row_at, "(", ")")
+    end = paren_end
+    while end < len(source_text) and source_text[end].isspace():
+        end += 1
+    # Compose Row supplies its content as a trailing lambda, outside the parentheses.
+    if end < len(source_text) and source_text[end] == "{":
+        end = scan_balanced(source_text, end, "{", "}")
+
+    prefix = "CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr) {\\n            "
+    suffix = "\\n        }"
     return source_text[:row_at] + prefix + source_text[row_at:end] + suffix + source_text[end:]
 
 markers = [
