@@ -38,11 +38,14 @@ jobs:
           test -f "$ZIP_FILE" || { echo "Missing expected source archive: $ZIP_FILE"; exit 1; }
           mkdir extracted
           unzip -q "$ZIP_FILE" -d extracted
-          SETTINGS_FILE="$(find extracted -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)"
+          SETTINGS_FILE="$(find extracted -type f \\( -name settings.gradle -o -name settings.gradle.kts \\) -print -quit)"
           test -n "$SETTINGS_FILE" || { echo "Gradle settings file not found in archive"; exit 1; }
           PROJECT_DIR="$(dirname "$SETTINGS_FILE")"
           test -f "$PROJECT_DIR/app/build.gradle.kts" || { echo "app/build.gradle.kts not found"; exit 1; }
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+
+      - name: Apply verified player layout fixes
+        run: python3 scripts/fix_player_layout.py "$PROJECT_DIR"
 
       - name: Build Release APK
         run: gradle -p "$PROJECT_DIR" assembleRelease --no-daemon
