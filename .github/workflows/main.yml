@@ -34,13 +34,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          ZIP_FILE="NUVIO_v0.9.15_READY_TO_UPLOAD.zip"
+          test -f "$ZIP_FILE" || { echo "Missing expected source archive: $ZIP_FILE"; exit 1; }
           mkdir extracted
-          ZIP_FILE="$(find . -maxdepth 1 -type f -name '*.zip' -print -quit)"
-          test -n "$ZIP_FILE"
           unzip -q "$ZIP_FILE" -d extracted
           SETTINGS_FILE="$(find extracted -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)"
-          test -n "$SETTINGS_FILE"
+          test -n "$SETTINGS_FILE" || { echo "Gradle settings file not found in archive"; exit 1; }
           PROJECT_DIR="$(dirname "$SETTINGS_FILE")"
+          test -f "$PROJECT_DIR/app/build.gradle.kts" || { echo "app/build.gradle.kts not found"; exit 1; }
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Build Release APK
@@ -52,4 +53,3 @@ jobs:
           name: NUVIO-release-apk
           path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
-          
