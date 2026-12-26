@@ -47,7 +47,7 @@ jobs:
       - name: Inspect player layout dimensions
         run: |
           SOURCE="$PROJECT_DIR/app/src/main/java/com/musicplayer/app/HomePlayerScreen.kt"
-          grep -n -E 'cover|Cover|size|width|height|aspectRatio|Spacer|weight' "$SOURCE" | head -100
+          sed -n '120,325p' "$SOURCE"
 
       - name: Apply verified player layout fixes
         run: python3 scripts/fix_player_layout.py "$PROJECT_DIR"
